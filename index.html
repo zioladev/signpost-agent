@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signpost — capability discovery for WebMCP agents</title>
+<meta name="description" content="Signpost points WebMCP agents to the sites that can do what they need. The agent decides what comes next.">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+<style>
+:root{--bg:#0c0b0a;--ink:#f4efe6;--dim:#bdb7af;--faint:#a39a90;--line:#35302b;--rule:#292521;--accent:#c98a5c;--serif:'Instrument Serif',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:'Helvetica Neue',Helvetica,Arial,sans-serif;--pad:clamp(22px,4vw,56px)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}a:hover{color:var(--accent)}button,input,summary,a{touch-action:manipulation}
+[hidden]{display:none!important}.wrap{max-width:1320px;margin:auto;padding:0 var(--pad)}.bar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:25px 0;border-bottom:1px solid var(--line)}.mark{font:26px/1 var(--serif);white-space:nowrap}.mark small{font:12px/1 var(--mono);color:var(--faint);margin-left:12px}.nav{display:flex;gap:26px;font:14px/1.4 var(--sans);color:var(--dim)}.nav [aria-current]{color:var(--ink);border-bottom:1px solid var(--accent);padding-bottom:5px}
+.end{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding:24px 0 32px;color:var(--faint);font:12px/1.7 var(--mono)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:5px}::selection{background:var(--accent);color:var(--bg)}.skip{position:absolute;left:16px;top:-100px;background:var(--ink);color:var(--bg);padding:12px;z-index:10}.skip:focus{top:12px}
+@media(max-width:600px){.bar{align-items:flex-start;flex-direction:column;gap:20px}.nav{gap:22px}.end{font-size:11px}}
+
+.stage{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(32px,5vw,72px);padding:64px 0 56px;align-items:start;min-height:calc(100vh - 155px)}
+.hero{min-width:0;padding:12px 0}.lead h1{margin:0;font:400 clamp(80px,8.5vw,118px)/.95 var(--serif);letter-spacing:-.035em}.lead .sub{margin:16px 0 0;font:400 clamp(30px,3.3vw,45px)/1.1 var(--serif);color:var(--accent)}.lead .lede{margin:25px 0 0;max-width:43ch;font:17px/1.7 var(--sans);color:var(--dim)}
+.caps{margin-top:42px}.caps h2{font:400 29px/1.2 var(--serif);margin:0 0 8px}.scope{font:14px/1.6 var(--sans);color:var(--dim);margin:0 0 18px;max-width:46ch}.cap-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 0;border-top:1px solid var(--line)}.cap{font:400 26px/1.15 var(--serif)}.who{text-align:right}.prov{display:block;font-size:13px;color:var(--dim)}.host{display:block;font:11px/1.6 var(--mono);color:var(--faint);margin-top:4px}.cap-row:hover .cap{color:var(--accent)}
+.availability{padding:28px;border:1px solid var(--line);border-top:2px solid var(--accent);background:#141210}.availability h2{font:34px/1.2 var(--serif);margin:0 0 12px}.availability p{color:var(--dim);margin:0}
+[data-agent] .availability{display:none}
+  .pillbar{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:24px 0 0;border-top:1px solid var(--line);grid-column:1/-1}
+  .pill{display:inline-flex;align-items:center;gap:9px;padding:10px 17px;border:1px solid var(--line);border-radius:100px;
+    background:rgba(244,239,230,.02);font:400 12px/1 var(--mono);letter-spacing:.04em;color:var(--dim);white-space:nowrap}
+  .pill::before{content:"";width:5px;height:5px;border-radius:2px;background:var(--accent);opacity:.8;flex:none;transition:background .3s}
+  /* Sequential light-up: provider → agent → authorization glow accent; evidence glows green (recorded/done). */
+  .pill:nth-child(4)::before{background:#7bb78f}
+  @keyframes pillAccent{
+    0%,100%{border-color:var(--line);color:var(--dim);background:rgba(244,239,230,.02)}
+    9%{border-color:var(--accent);color:var(--ink);background:rgba(201,138,92,.14)}
+    20%{border-color:var(--line);color:var(--dim);background:rgba(244,239,230,.02)}
+  }
+  @keyframes pillGreen{
+    0%,100%{border-color:var(--line);color:var(--dim);background:rgba(244,239,230,.02)}
+    9%{border-color:#7bb78f;color:var(--ink);background:rgba(123,183,143,.15)}
+    20%{border-color:var(--line);color:var(--dim);background:rgba(244,239,230,.02)}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .pillbar .pill{animation:pillAccent 4.4s ease-in-out infinite}
+    .pillbar .pill:nth-child(1){animation-delay:0s}
+    .pillbar .pill:nth-child(2){animation-delay:.9s}
+    .pillbar .pill:nth-child(3){animation-delay:1.8s}
+    .pillbar .pill:nth-child(4){animation-name:pillGreen;animation-delay:2.7s}
+  }
+
+.stage:has(.conversation:not([data-state=idle])){grid-template-columns:1fr;gap:30px;padding-top:30px}.stage:has(.conversation:not([data-state=idle])) .hero{padding:0}.stage:has(.conversation:not([data-state=idle])) .lead{display:flex;align-items:baseline;gap:24px;flex-wrap:wrap}.stage:has(.conversation:not([data-state=idle])) .lead h1{font-size:56px}.stage:has(.conversation:not([data-state=idle])) .lead .sub{font-size:30px;margin:0}.stage:has(.conversation:not([data-state=idle])) :is(.caps,.lede,.pillbar){display:none}
+/* Side by side, the panel ends level with the last provider. The room that is left on a tall screen stays around the pills. */
+@media(min-width:921px){.stage:has(.conversation[data-state=idle]){grid-template-rows:auto 1fr}.stage:has(.conversation[data-state=idle]) .pillbar{align-self:center}.stage .conversation[data-state=idle]{align-self:stretch;margin-bottom:12px}}
+@media(max-width:920px){.stage{grid-template-columns:1fr;gap:32px;padding-top:36px;min-height:0}.hero{padding:0}.lead h1{font-size:82px}.caps{margin-top:30px}.cap-row{padding:12px 0}}
+@media(max-width:480px){.lead h1{font-size:70px}.lead .sub{font-size:31px}.cap-row{align-items:flex-start}.host{font-size:10px}.cap{font-size:23px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <header class="bar">
+    <a class="mark" href="/" aria-label="Signpost home">SIGNPOST<small>/ by Ziola</small></a>
+    <nav class="nav" aria-label="Main navigation"><a href="/about.html">About</a><a href="/dashboard.html">Evidence</a><a href="https://github.com/zioladev/signpost" target="_blank" rel="noopener">GitHub ↗&#xfe0e;</a></nav>
+  </header>
+
+  <main class="stage" id="main">
+    <section class="hero">
+      <div class="lead">
+        <h1>Signpost.</h1>
+        <p class="sub">One request. Many sites.</p>
+        <p class="lede">You provide the request. The agent discovers where it can be done—and decides what comes next.</p>
+      </div>
+
+      <div class="caps">
+        <h2>Available in this demo</h2>
+<p class="scope">Currently limited to these three independent providers. Ask for one thing, or combine their capabilities.</p>
+        <a class="cap-row" target="_blank" rel="noopener" href="https://deckhouse.coffee">
+          <span class="cap">Order coffee</span>
+          <span class="who"><span class="prov">Deckhouse Coffee</span><span class="host">deckhouse.coffee</span></span>
+        </a>
+        <a class="cap-row" target="_blank" rel="noopener" href="https://chairandcomb.studio">
+          <span class="cap">Book a haircut</span>
+          <span class="who"><span class="prov">Chair &amp; Comb</span><span class="host">chairandcomb.studio</span></span>
+        </a>
+        <a class="cap-row" target="_blank" rel="noopener" href="https://hexregistry.dev">
+          <span class="cap">Check a palette</span>
+          <span class="who"><span class="prov">Hex Registry</span><span class="host">hexregistry.dev</span></span>
+        </a>
+      </div>
+    </section>
+
+    <section id="agent" hidden></section>
+<aside class="availability"><h2>Explore the reference.</h2><p>The embedded agent is not available right now. You can still visit the demo providers or <a href="/about.html">read how Signpost works →</a>.</p></aside>
+
+    <div class="pillbar">
+      <span class="pill">provider declared</span>
+      <span class="pill">agent sequenced</span>
+      <span class="pill">authorization controlled</span>
+      <span class="pill">evidence recorded</span>
+    </div>
+  </main>
+
+  <footer class="end"><a href="https://ziola.dev" target="_blank" rel="noopener noreferrer">a ziola project</a><span>WebMCP Challenge · reference implementation</span></footer>
+</div>
+
+<!--
+  Signpost capability resolution.
+
+  resolver.js fetches the provider declaration URLs through the same-origin
+  declaration proxy, indexes them locally, and makes one stateless tool:
+  resolve_surface({ capability }). This page offers it through WebMCP where the
+  browser has that.
+
+  The public result contains candidate provider surfaces only. Retrieval
+  diagnostics remain internal to the resolver.
+-->
+<script type="module">
+import { createResolver } from './resolver.js';
+
+// ── Instrumentation: console + localStorage only, so the shell's DOM is untouched.
+const LS_KEY = 'signpost-log';
+const loadLog = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const saveLog = (a) => { try { localStorage.setItem(LS_KEY, JSON.stringify(a.slice(-200))); } catch {} };
+let events = loadLog();
+// Discovery-plane facts the page contributes to the evidence collector (same-origin
+// POST; fire-and-forget; no-ops if the collector is absent). Observation only — this
+// does not touch resolve_surface, which stays stateless and journey-blind.
+const DISCOVERY_POST = new Set(['declaration_loaded', 'index_built', 'declarations_check', 'resolve_surface_called']);
+function postEvidence(rec) {
+  try {
+    if (typeof fetch === 'function') {
+      fetch('/api/evidence', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(rec) }).catch(() => {});
+    }
+  } catch {}
+}
+// `shared` replaces the detail in the public evidence when the detail holds the visitor's
+// own words. Those stay in this browser's console and local log.
+function logEvent(kind, detail, shared) {
+  const e = { t: new Date().toISOString().slice(11, 23), kind, detail: detail || '' };
+  events.push(e); saveLog(events);
+  console.info('[SIGNPOST]', e.t, kind, detail || '');
+  if (DISCOVERY_POST.has(kind)) postEvidence({ kind, detail: shared ?? detail ?? '', plane: 'discovery', t: e.t });
+}
+// Console helpers for inspecting or copying the local discovery log:
+//   __signpostLog()      → returns the full event log as text
+//   __signpostCopyLog()  → copies it to the clipboard
+try {
+  window.__signpostLog = () => events.map((e) => `${e.t} ${e.kind} ${e.detail}`).join('\n');
+  window.__signpostCopyLog = () => navigator.clipboard && navigator.clipboard.writeText(window.__signpostLog());
+} catch {}
+logEvent('page_loaded', 'referrer=' + (document.referrer || '(none)'));
+console.info('[SIGNPOST] tip: run __signpostLog() in this console to copy the full event log for capture.');
+
+// ── The lookup itself: one tool object, whether or not this browser has WebMCP.
+const resolver = createResolver({ log: logEvent });
+const { ready, tool } = resolver;
+ready.then(() => { try { window.__signpostReady = true; } catch {} });
+
+// ── WebMCP registration (native; feature-detected; no-op when absent). ────────
+const usable = (c) => c && typeof c.registerTool === 'function';
+const mc =
+  (typeof document !== 'undefined' && usable(document.modelContext) && document.modelContext) ||
+  (typeof navigator !== 'undefined' && usable(navigator.modelContext) && navigator.modelContext) ||
+  (typeof navigator !== 'undefined' && usable(navigator.modelContextTesting) && navigator.modelContextTesting) ||
+  null;
+
+if (!mc) {
+  logEvent('webmcp_absent', 'no modelContext on this browser');
+} else {
+  try {
+    mc.registerTool(tool);
+    logEvent('webmcp_present');
+    logEvent('tool_registered', 'resolve_surface');
+  } catch (err) {
+    logEvent('tool_register_failed', String((err && err.message) || err));
+  }
+}
+
+// ── The agent, when it is on. Its own address says so, and only a plain yes counts. Until then this
+// page stays as it is and loads none of the agent. Nothing is sent to a model before a press on Send.
+async function putUpAgent() {
+  const said = await fetch('/api/agent', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (said?.on !== true) return;
+  const look = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: './agent-panel.css' });
+  const [{ createPanel }, { modelAt, BRIEF, DISCLOSURE }] = await Promise.all([
+    import('./agent-panel.js'), import('./ask-model.js'),
+    new Promise((ok, no) => { look.onload = ok; look.onerror = no; document.head.append(look); }),
+  ]);
+  createPanel(document.getElementById('agent'), { resolver, model: modelAt(), brief: BRIEF, disclosure: DISCLOSURE, example: 'A coffee, and a haircut on Saturday morning' });
+  document.documentElement.dataset.agent = 'on';
+}
+putUpAgent().catch((err) => console.error('[SIGNPOST] the agent couldn\'t be put up, so the page stays as it is', err));
+</script>
+</body>
+</html>

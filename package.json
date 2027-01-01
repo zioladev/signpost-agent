@@ -1,0 +1,17 @@
+{
+  "name": "signpost",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A stateless capability resolver for WebMCP.",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "node verify.mjs && node test-dashboard.mjs && node test-evidence.mjs && node test-as-written.mjs && node test-visit.mjs && node test-agent.mjs && node test-agent-panel.mjs && node test-agent-page.mjs && node test-agent-endpoint.mjs && node --test test-mcp-resolution.mjs test-resolver.mjs",
+    "test:browser": "node verify-browser.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.55.0"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}

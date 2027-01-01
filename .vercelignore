@@ -1,0 +1,9 @@
+# Vercel publishes this folder as the site. These files are for working on it, and no page uses them.
+# Each line starts with a slash, so that it means this folder only.
+/test-*.mjs
+/verify.mjs
+/verify-browser.mjs
+/dev-server.mjs
+/fixtures
+# The three shops are projects of their own, built from this folder, where they have their own list.
+/reference-providers

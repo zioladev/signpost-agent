@@ -1,0 +1,55 @@
+/* Presentation only. All states and results come from the existing consumer. */
+.conversation{min-width:0;display:grid;grid-template-columns:1fr;gap:40px;font:16px/1.65 var(--sans)}
+.conversation [hidden]{display:none!important}
+.conversation>div{min-width:0;padding:30px;background:#161310;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:7px}
+.conversation h2{font:400 38px/1.15 var(--serif);margin:0 0 16px;color:var(--ink)}
+.conversation p{margin:0 0 20px}
+.conversation [data-part=intro] p{color:var(--dim);margin-bottom:24px}
+.conversation ol{padding:0;margin:0;list-style:none}
+.conversation [data-part=talk]{position:relative;max-height:460px;overflow:auto;overscroll-behavior:contain;margin-bottom:28px;padding-right:6px}
+.conversation [data-part=talk] li{padding:14px 16px;margin-bottom:18px;max-width:94%;background:#1d1915;border-left:2px solid var(--line);border-radius:0 5px 5px 0;overflow-wrap:anywhere}
+.conversation [data-part=talk] li[data-who=visitor]{margin-left:auto;background:#2b221a;border-color:var(--accent)}
+.conversation [data-part=talk] li>span{display:block;font:10px/1.8 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:8px}
+.conversation [data-part=talk] p{margin:0;white-space:pre-wrap}
+.conversation [data-part=now]{border-left:2px solid var(--accent);padding:12px 16px;background:#241e17;color:var(--ink);font-size:15px}
+.conversation [data-part=notice]{border:1px solid var(--accent);padding:18px;margin-bottom:24px;background:#251f18;border-radius:3px}
+.conversation [data-part=notice] p{margin:0 0 12px}
+.conversation [data-part=notice] button{margin:5px 8px 5px 0}
+.conversation form label{display:block;font:14px/1.5 var(--sans);color:var(--dim)}
+.conversation form label>span{display:block;margin-bottom:10px}
+.conversation input{display:block;width:100%;min-height:56px;padding:14px 16px;background:#100e0b;color:var(--ink);border:1px solid #827669;border-radius:4px;font:16px/1.5 var(--sans)}
+/* The place to reply, lightly lit from when the agent has answered until they begin to write. */
+.conversation form{border-radius:4px;transition:background .5s,box-shadow .5s}
+.conversation[data-asks] form{background:#2b221a;box-shadow:0 0 0 14px #2b221a}
+.conversation[data-asks] form label>span{color:var(--accent)}
+.conversation[data-asks] input{border-color:var(--accent)}
+@media(prefers-reduced-motion:reduce){.conversation form{transition:none}}
+.conversation input::placeholder{color:#b3a89b}
+.conversation form>div{display:flex;gap:12px;margin-top:12px}
+.conversation button{min-height:46px;padding:12px 18px;border:1px solid #827669;background:transparent;color:var(--ink);border-radius:4px;font:600 14px/1.4 var(--sans);cursor:pointer}
+.conversation button:hover{border-color:var(--accent)}
+.conversation button[type=submit]{flex:1;background:var(--accent);border-color:var(--accent);color:#110c08}
+.conversation[data-doubt] button[type=submit]{background:transparent;color:var(--dim);border-color:var(--line)}
+.conversation button:disabled{opacity:.5;cursor:default}
+.conversation .trouble:empty{display:none}.conversation .trouble{font-size:14px;color:#efba9b;margin:12px 0}
+.conversation [data-part=privacy]{border-top:1px solid var(--line);padding-top:18px;margin-top:20px;color:var(--dim);font:13px/1.75 var(--sans)}
+.conversation [data-part=privacy] p{margin:0 0 8px}
+.conversation summary{cursor:pointer;color:var(--dim);font:13px/1.6 var(--sans);padding:8px 0}
+.conversation summary:hover{color:var(--accent)}
+.conversation details[open]>summary{color:var(--accent)}
+.conversation [data-part=privacy] details p{padding-top:10px}
+.conversation [data-part=outcomes]{min-width:0}
+.conversation [data-part=outcomes]>ol>li{padding:20px 0 24px;border-top:1px solid var(--line)}
+.conversation h3{font:13px/1.7 var(--mono);overflow-wrap:anywhere;color:var(--accent);margin:0 0 12px}
+.conversation [data-part=outcomes] p{font:16px/1.7 var(--sans);margin:0 0 12px;overflow-wrap:anywhere}
+.conversation [data-state=unknown]{padding:12px;border-left:2px solid #d4b483;background:#251f18}
+.conversation [data-part=steps]{margin-top:18px}
+.conversation details ol{padding:12px 0}
+.conversation details ol li{padding:12px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere;font-size:14px}
+.conversation pre{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#100e0b;padding:14px;border:1px solid var(--line);font:12px/1.7 var(--mono);color:var(--dim)}
+.conversation:not([data-state=idle]){grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-top:30px;border-top:1px solid var(--line);align-items:start}
+.conversation:not([data-state=idle])>div{grid-column:2;grid-row:1}
+.conversation:not([data-state=idle])>[data-part=outcomes]{grid-column:1;grid-row:1}
+.conversation:not([data-state=idle]):has(>[data-part=outcomes][hidden]){grid-template-columns:1fr}
+.conversation:not([data-state=idle]):has(>[data-part=outcomes][hidden])>div{grid-column:1;width:100%;max-width:760px;justify-self:center}
+@media(max-width:720px){.conversation>div{padding:22px}.conversation h2{font-size:32px}.conversation:not([data-state=idle]){grid-template-columns:minmax(0,1fr);gap:30px}.conversation:not([data-state=idle])>div{grid-column:1;grid-row:1}.conversation:not([data-state=idle])>[data-part=outcomes]{grid-column:1;grid-row:2}.conversation [data-part=talk]{max-height:360px}}
